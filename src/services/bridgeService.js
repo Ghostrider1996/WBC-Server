@@ -148,6 +148,8 @@ const RANK_INDEX_BY_NAME = {
   gm: 0,
   marshal: 1,
   vanguard: 2,
+  utility: 1,
+  officer: 3,
   pathfinder: 3,
   member: 4,
   leadership: 5,
@@ -640,7 +642,7 @@ async function upsertRosterMembers(client, members) {
 
 function isAltRank(rankName) {
   const key = rankKey(rankName);
-  return key === "altplayer" || key === "leadership";
+  return key === "altplayer" || key === "leadership" || key === "officer" || key === "utility";
 }
 
 function linkedMainName(row, byName) {
