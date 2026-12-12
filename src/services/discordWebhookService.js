@@ -198,6 +198,18 @@ async function submitApplication(applicationType, fields, applicantPayload) {
 
 const MAGTHERIDON_DIAGRAM_URL = "https://wbchq-assets.s3.us-east-1.amazonaws.com/discord/magtheridon_diagram.png";
 
+function assignmentImageUrl(value) {
+  const url = String(value || "").trim();
+  if (!url.startsWith(`${ASSET_BASE_URL}/`)) return "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return "";
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
 function cleanSectionValue(value) {
   const text = String(value || "").trim();
   return text.slice(0, 1024) || "None set";
@@ -212,7 +224,7 @@ const ASSIGNMENT_CHANNELS = {
   "1554020441339723856": "D-Team assignments",
   "1566431068347699270": "B-Team assignments",
   "1554020645812051988": "A-Team assignments",
-  "1547310122680721483": "K-Twenty assignments",
+  "1547310122680721483": "Team-one assignments",
   "1554074940599435365": "S-Twenty assignments",
   "1572025766139531426": "W-Twenty assignments",
 };
@@ -220,6 +232,7 @@ const ASSIGNMENT_CHANNELS = {
 const CHANNEL_WEBHOOKS = {
   "1512229796900241510": "DISCORD_ASSIGNMENTS_WEBHOOK_SATURDAY",
   "1512233253178704104": "DISCORD_ASSIGNMENTS_WEBHOOK_SUNDAY",
+  "1547310122680721483": "DISCORD_ASSIGNMENTS_WEBHOOK_URL",
 };
 
 function webhookForChannel(channelId) {
@@ -360,7 +373,7 @@ async function deliverAssignment(webhookUrl, channelId, embed, roleId) {
   }
 }
 
-async function pushRaidAssignments({ title, sections, includeImage, eventId, channelId, roleId }) {
+async function pushRaidAssignments({ title, sections, includeImage, imageUrl, eventId, channelId, roleId }) {
   const webhookUrl = webhookForChannel(channelId) || cleanEnvValue(process.env.DISCORD_ASSIGNMENTS_WEBHOOK_URL);
 
   if (!webhookUrl) {
@@ -403,9 +416,8 @@ async function pushRaidAssignments({ title, sections, includeImage, eventId, cha
     },
   };
 
-  if (includeImage === true) {
-    embed.image = { url: MAGTHERIDON_DIAGRAM_URL };
-  }
+  const diagram = assignmentImageUrl(imageUrl) || (includeImage === true ? MAGTHERIDON_DIAGRAM_URL : "");
+  if (diagram) embed.image = { url: diagram };
 
   return enqueueAssignmentPush(() => deliverAssignment(webhookUrl, String(channelId).trim(), embed, roleId));
 }

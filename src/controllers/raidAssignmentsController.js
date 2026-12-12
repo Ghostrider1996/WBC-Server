@@ -32,6 +32,7 @@ raidAssignmentsRouter.post("/raid-assignments/discord", async (req, res) => {
       title,
       sections,
       includeImage: req.body?.includeImage === true,
+      imageUrl: typeof req.body?.imageUrl === "string" ? req.body.imageUrl.trim() : "",
       eventId,
       channelId,
       roleId,
